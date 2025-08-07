@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Backend API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .api-overview,
+        .test-interface {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .api-overview h2,
+        .test-interface h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .endpoint {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 5px 5px 0;
+        }
+
+        .method {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-right: 10px;
+        }
+
+        .get {
+            background: #28a745;
+            color: white;
+        }
+
+        .post {
+            background: #007bff;
+            color: white;
+        }
+
+        .put {
+            background: #ffc107;
+            color: black;
+        }
+
+        .delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .endpoint-url {
+            font-family: 'Courier New', monospace;
+            color: #495057;
+            font-weight: bold;
+        }
+
+        .endpoint-description {
+            margin-top: 8px;
+            color: #6c757d;
+        }
+
+        .test-section {
+            margin-bottom: 25px;
+        }
+
+        .test-section h3 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background 0.3s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            background: #5a6fd8;
+        }
+
+        .response {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .success {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .error {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .customer-list {
+            margin-top: 20px;
+        }
+
+        .customer-item {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .customer-item h4 {
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .customer-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .contacted {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .not-contacted {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>CRM Backend API</h1>
+            <p>Customer Relationship Management System</p>
+        </div>
+
+        <div class="content">
+            <div class="api-overview">
+                <h2>API Endpoints Overview</h2>
+
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-url">/customers</span>
+                    <div class="endpoint-description">Retrieve all customers</div>
+                </div>
+
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <span class="endpoint-url">/customers/{id}</span>
+                    <div class="endpoint-description">Retrieve a specific customer by ID</div>
+                </div>
+
+                <div class="endpoint">
+                    <span class="method post">POST</span>
+                    <span class="endpoint-url">/customers</span>
+                    <div class="endpoint-description">Create a new customer</div>
+                </div>
+
+                <div class="endpoint">
+                    <span class="method put">PUT</span>
+                    <span class="endpoint-url">/customers/{id}</span>
+                    <div class="endpoint-description">Update an existing customer</div>
+                </div>
+
+                <div class="endpoint">
+                    <span class="method delete">DELETE</span>
+                    <span class="endpoint-url">/customers/{id}</span>
+                    <div class="endpoint-description">Delete a customer</div>
+                </div>
+
+                <h3 style="margin-top: 30px; color: #495057;">Customer Data Structure</h3>
+                <div
+                    style="background: #f8f9fa; padding: 15px; border-radius: 5px; font-family: 'Courier New', monospace; font-size: 0.9rem;">
+                    {
+                    "id": number,
+                    "name": string,
+                    "role": string,
+                    "email": string,
+                    "phone": string,
+                    "contacted": boolean
+                    }
+                </div>
+            </div>
+
+            <div class="test-interface">
+                <h2>Test Interface</h2>
+
+                <div class="test-section">
+                    <h3>Get All Customers</h3>
+                    <button onclick="getAllCustomers()">Get All Customers</button>
+                    <div id="getAllResponse" class="response" style="display: none;"></div>
+                </div>
+
+                <div class="test-section">
+                    <h3>Get Customer by ID</h3>
+                    <div class="form-group">
+                        <label for="getCustomerId">Customer ID:</label>
+                        <input type="number" id="getCustomerId" placeholder="Enter customer ID">
+                    </div>
+                    <button onclick="getCustomer()">Get Customer</button>
+                    <div id="getCustomerResponse" class="response" style="display: none;"></div>
+                </div>
+
+                <div class="test-section">
+                    <h3>Create New Customer</h3>
+                    <div class="form-group">
+                        <label for="createName">Name:</label>
+                        <input type="text" id="createName" placeholder="Enter name">
+                    </div>
+                    <div class="form-group">
+                        <label for="createRole">Role:</label>
+                        <input type="text" id="createRole" placeholder="Enter role">
+                    </div>
+                    <div class="form-group">
+                        <label for="createEmail">Email:</label>
+                        <input type="email" id="createEmail" placeholder="Enter email">
+                    </div>
+                    <div class="form-group">
+                        <label for="createPhone">Phone:</label>
+                        <input type="text" id="createPhone" placeholder="Enter phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="createContacted">Contacted:</label>
+                        <select id="createContacted">
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    <button onclick="createCustomer()">Create Customer</button>
+                    <div id="createResponse" class="response" style="display: none;"></div>
+                </div>
+
+                <div class="test-section">
+                    <h3>Update Customer</h3>
+                    <div class="form-group">
+                        <label for="updateId">Customer ID:</label>
+                        <input type="number" id="updateId" placeholder="Enter customer ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="updateName">Name:</label>
+                        <input type="text" id="updateName" placeholder="Enter name">
+                    </div>
+                    <div class="form-group">
+                        <label for="updateRole">Role:</label>
+                        <input type="text" id="updateRole" placeholder="Enter role">
+                    </div>
+                    <div class="form-group">
+                        <label for="updateEmail">Email:</label>
+                        <input type="email" id="updateEmail" placeholder="Enter email">
+                    </div>
+                    <div class="form-group">
+                        <label for="updatePhone">Phone:</label>
+                        <input type="text" id="updatePhone" placeholder="Enter phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="updateContacted">Contacted:</label>
+                        <select id="updateContacted">
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    <button onclick="updateCustomer()">Update Customer</button>
+                    <div id="updateResponse" class="response" style="display: none;"></div>
+                </div>
+
+                <div class="test-section">
+                    <h3>Delete Customer</h3>
+                    <div class="form-group">
+                        <label for="deleteId">Customer ID:</label>
+                        <input type="number" id="deleteId" placeholder="Enter customer ID">
+                    </div>
+                    <button onclick="deleteCustomer()">Delete Customer</button>
+                    <div id="deleteResponse" class="response" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000';
+
+        function showResponse(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `response ${isError ? 'error' : 'success'}`;
+            element.textContent = typeof data === 'object' ? JSON.stringify(data, null, 2) : data;
+        }
+
+        async function getAllCustomers() {
+            try {
+                const response = await fetch(`${API_BASE}/customers`);
+                const data = await response.json();
+                showResponse('getAllResponse', data);
+            } catch (error) {
+                showResponse('getAllResponse', `Error: ${error.message}`, true);
+            }
+        }
+
+        async function getCustomer() {
+            const id = document.getElementById('getCustomerId').value;
+            if (!id) {
+                showResponse('getCustomerResponse', 'Please enter a customer ID', true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/customers/${id}`);
+                if (response.status === 404) {
+                    showResponse('getCustomerResponse', 'Customer not found', true);
+                    return;
+                }
+                const data = await response.json();
+                showResponse('getCustomerResponse', data);
+            } catch (error) {
+                showResponse('getCustomerResponse', `Error: ${error.message}`, true);
+            }
+        }
+
+        async function createCustomer() {
+            const customer = {
+                name: document.getElementById('createName').value,
+                role: document.getElementById('createRole').value,
+                email: document.getElementById('createEmail').value,
+                phone: document.getElementById('createPhone').value,
+                contacted: document.getElementById('createContacted').value === 'true'
+            };
+
+            if (!customer.name || !customer.role || !customer.email || !customer.phone) {
+                showResponse('createResponse', 'Please fill in all fields', true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/customers`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(customer)
+                });
+                const data = await response.json();
+                showResponse('createResponse', data);
+            } catch (error) {
+                showResponse('createResponse', `Error: ${error.message}`, true);
+            }
+        }
+
+        async function updateCustomer() {
+            const id = document.getElementById('updateId').value;
+            if (!id) {
+                showResponse('updateResponse', 'Please enter a customer ID', true);
+                return;
+            }
+
+            const customer = {
+                id: parseInt(id),
+                name: document.getElementById('updateName').value,
+                role: document.getElementById('updateRole').value,
+                email: document.getElementById('updateEmail').value,
+                phone: document.getElementById('updatePhone').value,
+                contacted: document.getElementById('updateContacted').value === 'true'
+            };
+
+            if (!customer.name || !customer.role || !customer.email || !customer.phone) {
+                showResponse('updateResponse', 'Please fill in all fields', true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/customers/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(customer)
+                });
+
+                if (response.status === 404) {
+                    showResponse('updateResponse', 'Customer not found', true);
+                    return;
+                }
+
+                const data = await response.json();
+                showResponse('updateResponse', data);
+            } catch (error) {
+                showResponse('updateResponse', `Error: ${error.message}`, true);
+            }
+        }
+
+        async function deleteCustomer() {
+            const id = document.getElementById('deleteId').value;
+            if (!id) {
+                showResponse('deleteResponse', 'Please enter a customer ID', true);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/customers/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.status === 404) {
+                    showResponse('deleteResponse', 'Customer not found', true);
+                    return;
+                }
+
+                const data = await response.json();
+                showResponse('deleteResponse', data);
+            } catch (error) {
+                showResponse('deleteResponse', `Error: ${error.message}`, true);
+            }
+        }
+    </script>
+</body>
+
+</html>

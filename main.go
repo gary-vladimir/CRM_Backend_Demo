@@ -24,36 +24,11 @@ The application leverages the encoding/json package to return JSON values (i.e.,
 
 The home route is a client API endpoint, and includes a brief overview of the API (e.g., available endpoints). Note: This is the only route that does not return a JSON response. (Serve static HTML at the home ("/") route)
 
-
-Each customer struct includes:
-
-ID
-Name
-Role
-Email
-Phone
-Contacted (i.e., indication of whether or not the customer has been contacted)
-
-
 The "database" data structure is non-empty. That is, prior to any CRUD operations performed by the user (e.g., adding a customer), the database includes at least three existing (i.e., "hard-coded") customers.
 
 Customers in the database have unique ID values (i.e., no two customers have the same ID value).
 
-The application uses a router e.g., gorilla/mux
-
-
-
 If the user queries for a customer that doesn't exist (i.e., when getting a customer, updating a customer, or deleting a customer), the server response includes:
-
-A 404 status code in the header
-null or an empty JSON object literal or an error message
-
-An appropriate Content-Type header is sent in server responses.
-
-
-The application leverages the io/ioutil package to read I/O (e.g., request) data. for the create and update operations.
-
-The applications leverages the encoding/json package to parse JSON data.
 
 */
 
@@ -70,11 +45,11 @@ import (
 
 type Customer struct {
 	ID int `json:"id"`
-	Name string `json:"name"`
-	Role string `json:"role"`
-	Email string `json:"email"`
-	Phone string `json:"phone"`
-	Contacted bool `json:"contacted"`
+	Name string `json:"name"` // Full name of the customer
+	Role string `json:"role"` // Role of the customer in the company
+	Email string `json:"email"` // Email of the customer
+	Phone string `json:"phone"` // Phone number of the customer
+	Contacted bool `json:"contacted"` // Indicates if the customer has been contacted
 }
 
 var customers = []Customer{
@@ -83,6 +58,7 @@ var customers = []Customer{
 	{ID: 3, Name: "Jim Beam", Role: "CFO", Email: "jim.beam@example.com", Phone: "123-456-7890", Contacted: false},
 }
 
+// getNextID returns the next available ID for a new customer
 func getNextID() int {
 	maxID := 0
 	for _, customer := range customers {
@@ -93,11 +69,13 @@ func getNextID() int {
 	return maxID + 1
 }
 
+// getCustomers returns all customers as a JSON array
 func getCustomers(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(customers)
 }
 
+// getCustomer returns a single customer as a JSON object
 func getCustomer(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	vars := mux.Vars(r)
@@ -109,12 +87,14 @@ func getCustomer(w http.ResponseWriter, r *http.Request) {
 	for _, customer := range customers {
 		if customer.ID == id {
 			json.NewEncoder(w).Encode(customer)
+			w.WriteHeader(http.StatusOK)
 			return
 		}
 	}
 	http.Error(w, "Customer not found", http.StatusNotFound)
 }
 
+// createCustomer creates a new customer and adds it to the customers slice
 func createCustomer(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	var newCustomer Customer
@@ -124,8 +104,10 @@ func createCustomer(w http.ResponseWriter, r *http.Request) {
 	
 	customers = append(customers, newCustomer)
 	json.NewEncoder(w).Encode(customers)
+	w.WriteHeader(http.StatusCreated)
 }
 
+// updateCustomer updates an existing customer in the customers slice
 func updateCustomer(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	vars := mux.Vars(r)
@@ -140,12 +122,14 @@ func updateCustomer(w http.ResponseWriter, r *http.Request) {
 			json.NewDecoder(r.Body).Decode(&updatedCustomer)
 			customers[i] = updatedCustomer
 			json.NewEncoder(w).Encode(customers)
+			w.WriteHeader(http.StatusOK)
 			return
 		}
 	}
 	http.Error(w, "Customer not found", http.StatusNotFound)
 }
 
+// deleteCustomer deletes a customer from the customers slice
 func deleteCustomer(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	vars := mux.Vars(r)
@@ -158,6 +142,7 @@ func deleteCustomer(w http.ResponseWriter, r *http.Request) {
 		if customer.ID == id {
 			customers = append(customers[:i], customers[i+1:]...)
 			json.NewEncoder(w).Encode(customers)
+			w.WriteHeader(http.StatusOK)
 			return
 		}
 	}
